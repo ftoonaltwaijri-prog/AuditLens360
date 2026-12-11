@@ -19,3 +19,8 @@ From `server/`, run `python server.py` (Python 3.10+), then visit http://127.0.0
 
 ## Scope
 No real company or confidential data, official logos, copied standards or formal compliance claims. The public browser demo is single-user; the separate local server is multi-user. Neither is production-certified.
+
+## V2: featured case and executive report
+The original fictional case traces CON-0002 → AUD-0002 → FIN-0001. The dashboard includes evidence, criteria, cause hypothesis, impact, action and retest instructions. The case is illustrative, not evidence of a real organization. The executive report is a baseline snapshot. Browser v2 uses a new storage key so old browser edits are not carried forward.
+
+[Executive briefing](executive_report.html) · [Requirements and architecture](server/docs/design.md) · [SQL queries](server/analysis.sql) · [Integration tests](server/test_server.py)
