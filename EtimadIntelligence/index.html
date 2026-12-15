@@ -1,0 +1,40 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Etimad Intelligence – Procurement Analytics & Risk Monitoring</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#eff4f4;color:#112f39;font:16px/1.55 system-ui}main,header{padding:26px max(5%,(100% - 1120px)/2)}header{background:linear-gradient(115deg,#082631,#10504b);color:white}small{letter-spacing:2px;color:#88e8c9}h1{font-size:clamp(32px,5vw,58px);letter-spacing:-2px;margin:8px 0 0}section,article,details{background:white;border:1px solid #dbe5e4;border-radius:16px;padding:20px;margin-bottom:15px}#metrics,nav{display:flex;gap:12px;flex-wrap:wrap;align-items:center}article{flex:1;min-width:150px}strong{display:block;font-size:30px}button,select{font:inherit;border:1px solid #adc8c4;padding:8px 13px;border-radius:8px;background:white;color:#103c40;cursor:pointer}button{background:#086752;color:white;border:none}button:hover{background:#11433c}nav{margin-bottom:18px}h2{margin:0 0 10px;font-size:21px}table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}td,th{padding:11px;text-align:right;border-bottom:1px solid #dce6e8}td:first-child,th:first-child{text-align:left}i{display:block;background:#1aa889;height:5px;border-radius:8px}mark{background:#fff0cb;color:#89491c;padding:4px 8px;border-radius:6px}summary{cursor:pointer;font-weight:700}a{color:#096455}svg{min-width:750px;width:100%}p{margin:10px 0}.scroll{overflow:auto}@media print{button,nav{display:none}main,header{padding:5px}header,small{color:black}table{font-size:11px}td,th{padding:4px}}
+</style><header><small>SAUDI ARABIA　 /　 PUBLIC PROCUREMENT</small><h1>Etimad Intelligence</h1>Procurement Analytics &amp; Risk Monitoring</header>
+<main><nav><select id="sector" aria-label="Activity"><option value="">All activities</option></select><label>Review gap ≥ <select id="limit"><option>2</option><option>1</option><option>5</option><option>6</option></select> %</label><button id="export">ERP review CSV</button><button onclick="window.print()">Print report</button></nav>
+<div id="metrics"></div><section><h2>Activity comparison</h2>Approximate counts in thousands · Bars show tender volume relative to the largest activity.
+<div class=scroll><table><thead><tr><th>Activity</th><th>Tenders</th><th>Booklet purchases</th><th>Bids</th><th>Gap</th><th>Screening</th></tr></thead><tbody id="rows"></tbody></table></div><p id="brief" aria-live=polite></p></section>
+<section><h2>Review queue</h2><div id="queue"></div><p>Verify reporting periods and reconcile underlying IDs before escalation. A gap can reflect rounding or differences in how events are counted. It cannot establish a violation.</p></section>
+<details><summary>Business requirements · architecture · BPMN</summary>
+<p>BR1 · Procurement analysts compare published activity totals and choose a screening threshold. BR2 · Control owners record review progress separately from the signal. BR3 · ERP analysts export selected rows with stable category keys, source counts, threshold and status for staging.</p>
+<div class=scroll><svg viewBox="0 0 900 170" role="img" aria-label="BPMN review process"><defs><marker id="tip" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#165757"/></marker></defs>
+<g fill="#edf9f6" stroke="#165757" stroke-width="2"><circle cx="22" cy="50" r="16"/><rect x="70" y="22" width="140" height="56" rx="10"/><rect x="250" y="22" width="125" height="56" rx="10"/><path d="M450 17L483 50L450 83L417 50Z"/><rect x="561" y="22" width="142" height="56" rx="10"/><circle cx="843" cy="50" r="18" stroke-width="5"/><circle cx="843" cy="135" r="18" stroke-width="5"/>
+<g fill="none" marker-end="url(#tip)"><path d="M38 50H69"/><path d="M210 50H249"/><path d="M375 50H416"/><path d="M483 50H560"/><path d="M703 50H822"/><path d="M450 83V135H822"/></g></g>
+<g text-anchor="middle" fill="#143942"><text x="140" y="56">Validate totals</text><text x="311" y="56">Screen gap</text><text x="450" y="56">×</text><text x="520" y="40">Flag</text><text x="632" y="56">Review signal</text><text x="634" y="125">Below threshold · retain for reporting</text></g></svg></div>
+<p>Architecture · Static source snapshot → schema checks → browser rules → session review queue → CSV. Proposed ERP handoff to a procurement staging table uses source snapshot and activity ID as a composite key. Require independent approval before import. No live ERP connection or write access.</p></details>
+<details><summary>Source, calculation and acceptance tests</summary><p><a href="https://portal.etimad.sa/ar-sa/home/gettenderssection">Etimad · اكتشف اعتماد</a> · Five displayed activity rows transcribed 15 December 2026. Source update label 1448-06-21 AH. The page offers multiple time views. The table period is unconfirmed. English labels are shortened and the last source label is truncated. No national totals or supplier-level estimates are inferred.</p>
+<p>Millions converted to thousands by multiplying by 1,000. Gap = absolute difference between tenders and booklet purchases divided by tenders. Screen unrounded ratios using an illustrative threshold. Missing counts, duplicates, negative counts and zero denominators stop calculation.</p>
+<p>Acceptance scenarios · At 2%, buildings alone enters review (5.88%). At 1%, public works also enters (1.87%). At 6%, the queue clears. Select IT to see 1,500 thousand tenders and a zero displayed gap. Mark a review and verify CSV status. Progress resets on refresh.</p></details>
+<p>Independent portfolio project by Futoun AlTwaijri. No commission, endorsement or affiliation with Etimad, NCGR or DGA.</p></main>
+<script>
+const data=[['A1','Operations & maintenance',2000,2000,2000],['A2','Building construction',1700,1600,1700],['A3','Information technology',1500,1500,1500],['A4','Equipment trade',1100,1100,1100],['A5','Public works',960.8,942.8,960.6]]
+const el=id=>document.getElementById(id),done=new Set(),fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:2})
+function valid(d){return d.length>0&&new Set(d.map(x=>x[0])).size===d.length&&d.every(x=>x.length===5&&x[0]&&x[1]&&x[2]>0&&x.slice(2).every(n=>Number.isFinite(n)&&n>=0))}
+function screenRows(d,key,limit){if(!valid(d))throw Error('Invalid source');return d.filter(x=>!key||x[0]===key).map(([id,name,t,p,b])=>{let gap=100*Math.abs(t-p)/t;return [id,name,t,p,b,gap,limit,gap>=limit?done.has(id)?'Reviewed':'Review':'Below limit']})}
+let view
+function draw(){
+view=screenRows(data,el('sector').value,+el('limit').value)
+let flags=view.filter(x=>x[7]!='Below limit'),open=flags.filter(x=>x[7]=='Review')
+el('metrics').innerHTML=['Tenders · K','Purchases · K','Bids · K','Flagged activities'].map((s,i)=>'<article>'+s+'<strong>'+(i===3?flags.length+' / '+view.length:fmt(view.reduce((v,x)=>v+x[i+2],0)))+'</strong></article>').join('')
+el('rows').innerHTML=view.map(([id,n,t,p,b,g,l,s])=>'<tr><td>'+n+'<i style="width:'+t/20+'%"></i></td><td>'+fmt(t)+'</td><td>'+fmt(p)+'</td><td>'+fmt(b)+'</td><td>'+g.toFixed(2)+'%</td><td>'+(s==='Review'?'<mark>Review</mark>':s)+'</td></tr>').join('')
+let top=view.reduce((a,b)=>a[5]>=b[5]?a:b)
+el('brief').textContent='Largest displayed gap at '+el('limit').value+'% screening threshold · '+top[1]+' ('+top[5].toFixed(2)+'%).'
+el('queue').innerHTML=flags.map(x=>'<p>'+x[1]+' · <button data-key="'+x[0]+'">'+(done.has(x[0])?'Reopen':'Mark reviewed')+'</button></p>').join('')||'No signals at this threshold.'
+}
+data.forEach(x=>el('sector').add(new Option(x[1],x[0])))
+el('sector').onchange=el('limit').onchange=draw
+el('queue').onclick=e=>{let k=e.target.dataset.key;if(k){done.has(k)?done.delete(k):done.add(k);draw()}}
+el('export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['snapshot,id,activity,tenders_k,purchases_k,bids_k,gap_pct,limit_pct,status\r\n'+view.map(x=>'2026-12-15,'+x.join(',')).join('\r\n')],{type:'text/csv'}));a.download='procurement-review.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
+draw()
+</script></html>
