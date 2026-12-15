@@ -8,6 +8,14 @@ const categories={
   'Operations & maintenance':[1.1,1.4,1.7,2,1.8,1.3,1.6,1.9]
 };
 const baseline=(history,floor=2)=>{if(!Number.isFinite(floor)||floor<=0||floor>20)throw Error('Invalid policy threshold');if(!Array.isArray(history)||history.length<6||history.some(v=>!Number.isFinite(v)||v<0))return {threshold:floor,median:null,mad:null,method:'Fixed fallback (insufficient baseline)'};const center=median(history),mad=median(history.map(x=>Math.abs(x-center)));return {threshold:Math.max(floor,center+3*1.4826*mad),median:center,mad,method:'Median + 3 scaled MAD; policy floor'}};
+// Independent synthetic bid history, measured in submissions per tender.
+const bidHistory={
+ 'Building construction':[2,3,3,3,4,3,4,3],
+ 'Information technology':[3,4,4,4,5,4,5,4],
+ 'Operations & maintenance':[2,3,3,3,4,3,4,3]
+};
+// Labels written into the demo scenario, not inferred from screening output.
+const costLabels={'PO-101':true,'PO-102':false,'PO-103':false,'PO-104':true,'PO-105':false,'PO-106':false,'PO-107':false,'PO-109':true};
 const batches=[
  [{id:'PO-101',category:'Building construction',estimate:170000,award:180000,invoice:180000,po:180000,receipt:180000,bids:3,approved:true},
  {id:'PO-102',category:'Information technology',estimate:80000,award:80320,invoice:80320,po:80320,receipt:80320,bids:4,approved:true},
@@ -26,10 +34,17 @@ function assess(record,floor,history=categories[record.category]){
  if(!valid)issues.push('Invalid/missing cost basis');
  if(gap!==null&&gap>=b.threshold)issues.push('Adaptive cost variance');
  if(r.invoice!==r.po||r.invoice!==r.receipt)issues.push('PO / receipt / invoice mismatch');
- if(!Number.isInteger(r.bids)||r.bids<2)issues.push('Limited bidder participation / verify');
+ const hist=bidHistory[r.category]||[];
+ const bidCenter=hist.length?median(hist):null, bidMad=hist.length?median(hist.map(v=>Math.abs(v-bidCenter))):null;
+ const bidLower=bidCenter===null?null:Math.max(1,bidCenter-Math.max(1,3*1.4826*bidMad));
+ const bidValid=Number.isInteger(r.bids)&&r.bids>=0;
+ if(!bidValid)issues.push('Missing or invalid bid count');
+ else if(r.bids<2||(bidLower!==null&&r.bids<bidLower))issues.push(r.bids<2&&bidLower!==null&&r.bids<bidLower?'Limited participation; below historical bid band':r.bids<2?'Limited bidder participation / verify':'Below historical bids-per-tender band');
+
  if(r.approved!==true)issues.push('Approval evidence missing');
- return {...r,...b,gap,fixed:gap!==null&&gap>=floor,adaptive:gap!==null&&gap>=b.threshold,issues,severity:issues.length>=2?'High':issues.length?'Review':'Clear'};
+ return {...r,...b,gap,bidCenter,bidLower,fixed:gap!==null&&gap>=floor,adaptive:gap!==null&&gap>=b.threshold,issues,severity:issues.length>=2?'High':issues.length?'Review':'Clear'};
 }
+function evaluate(rows){const labelled=rows.filter(r=>r.gap!==null&&Object.hasOwn(costLabels,r.id));return ['fixed','adaptive'].map(rule=>{const result={rule,n:labelled.length,tp:0,fp:0,tn:0,fn:0};labelled.forEach(r=>{const actual=costLabels[r.id];result[r[rule]?(actual?'tp':'fp'):(actual?'fn':'tn')]++});return result})}
 function csv(rows){const quote=v=>'"'+String(v??'').replace(/"/g,'""')+'"';return rows.map(r=>r.map(quote).join(',')).join('\r\n')}
-const api={median,baseline,categories,batches,assess,csv};if(typeof module!=='undefined')module.exports=api;else root.AuditEngine=api;
+const api={median,baseline,categories,bidHistory,batches,assess,evaluate,csv};if(typeof module!=='undefined')module.exports=api;else root.AuditEngine=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -15,3 +15,12 @@ assert.equal(all[7].gap,null);assert.ok(all[7].issues.includes('Invalid/missing 
 assert.equal(all[8].severity,'High');
 assert.equal(E.csv([['a"b','x,y']]),'"a""b","x,y"');
 console.log('All 14 engine assertions passed');
+assert.equal(all[3].bidCenter,3);
+assert.equal(all[3].bidLower,2);
+assert.ok(all[3].issues.some(x=>x.includes('historical bid band')));
+assert.deepEqual(E.evaluate(all),[
+ {rule:'fixed',n:8,tp:3,fp:1,tn:4,fn:0},
+ {rule:'adaptive',n:8,tp:3,fp:0,tn:5,fn:0}
+]);
+assert.equal(E.evaluate([all[7]])[0].n,0);
+console.log('Five additional bid-band and scenario validation assertions passed');
